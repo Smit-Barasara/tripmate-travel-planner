@@ -207,21 +207,27 @@ async function sendMessage() {
     const data = await response.json();
 
     if (!response.ok || !data.success) {
-      throw new Error(data.error || "Something went wrong.");
+      throw new Error(data.error || data.detail || "Something went wrong.");
     }
 
     currentThreadId = data.thread_id;
     localStorage.setItem("travel_thread_id", currentThreadId);
 
     showWorkflow(data);
-    streamProgress(data.thread_id).catch(() => {});
 
-    if (data.requires_approval) {
-      showResult(data.itinerary || data.answer, data.thread_id, true);
-      showApproval(data);
-    } else {
+    if (data.guardrail_allowed === false) {
       hideApproval();
       showResult(data.answer, data.thread_id, false);
+      document.getElementById("resultTitle").textContent = "Request Not Accepted";
+    } else {
+      streamProgress(data.thread_id).catch(() => {});
+      if (data.requires_approval) {
+        showResult(data.itinerary || data.answer, data.thread_id, true);
+        showApproval(data);
+      } else {
+        hideApproval();
+        showResult(data.answer, data.thread_id, false);
+      }
     }
   } catch (error) {
     showError(error.message);
@@ -263,7 +269,7 @@ async function submitApproval(approved) {
     const data = await response.json();
 
     if (!response.ok || !data.success) {
-      throw new Error(data.error || "Could not resume the travel workflow.");
+      throw new Error(data.error || data.detail || "Could not resume the travel workflow.");
     }
 
     showWorkflow(data);

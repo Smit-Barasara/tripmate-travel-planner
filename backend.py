@@ -66,7 +66,7 @@ if not GROQ_API_KEY:
 # LLM - original model kept
 # =========================
 llm = ChatGroq(
-    model="llama-3.3-70b-versatile",
+    model="openai/gpt-oss-20b",
     api_key=GROQ_API_KEY,
 )
 
@@ -206,7 +206,10 @@ User request:
 
     allowed = False
     guardrail_reason = "Guardrail validation failed safely."
-    guardrail_llm = llm.with_structured_output(GuardrailOutput)
+    guardrail_llm = llm.with_structured_output(
+        GuardrailOutput,
+        method="json_schema",
+    )
 
     for attempt in range(2):
         try:
@@ -283,7 +286,10 @@ User request:
 """
 
     try:
-        supervisor_llm = llm.with_structured_output(SupervisorOutput)
+        supervisor_llm = llm.with_structured_output(
+            SupervisorOutput,
+            method="json_schema",
+        )
         parsed_output = await supervisor_llm.ainvoke(
             [
                 SystemMessage(
@@ -314,7 +320,10 @@ User request:
 
         reasoning = str(parsed.get("reasoning", "")).strip()
     except Exception as exc:
-        print(f"Supervisor fallback used: {exc}")
+        print(
+            "Supervisor structured output failed:",
+            type(exc).__name__,
+        )
         # Original workflow behavior is preserved as the fallback.
         selected_agents = AGENT_ORDER.copy()
         constraints = _empty_constraints()

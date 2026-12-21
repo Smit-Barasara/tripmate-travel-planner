@@ -61,6 +61,29 @@ class Phase5Tests(unittest.TestCase):
         self.assertIn("streamProgress", script)
         self.assertIn("authToken", html)
 
+    def test_frontend_displays_api_detail_errors(self):
+        script = (
+            ROOT / "static" / "script.js"
+        ).read_text(encoding="utf-8")
+        self.assertIn("data.error || data.detail", script)
+
+    def test_groq_model_is_supported_across_llm_clients(self):
+        backend = (ROOT / "backend.py").read_text(encoding="utf-8")
+        mcp_client = (ROOT / "mcp_client.py").read_text(encoding="utf-8")
+        self.assertIn('model="openai/gpt-oss-20b"', backend)
+        self.assertIn('model="openai/gpt-oss-20b"', mcp_client)
+
+    def test_guardrail_and_supervisor_use_json_schema_output(self):
+        backend = (ROOT / "backend.py").read_text(encoding="utf-8")
+        self.assertIn(
+            'GuardrailOutput,\n        method="json_schema"',
+            backend,
+        )
+        self.assertIn(
+            'SupervisorOutput,\n            method="json_schema"',
+            backend,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

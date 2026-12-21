@@ -8,75 +8,170 @@
 </head>
 <body>
   <div class="page-bg">
-    <div class="gradient-circle circle-1"></div>
-    <div class="gradient-circle circle-2"></div>
-    <div class="gradient-circle circle-3"></div>
+    <div class="background-contour contour-one"></div>
+    <div class="background-contour contour-two"></div>
   </div>
 
   <main class="app-container">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="TripMate home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span class="brand-name">tripmate</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-caption">TRAVEL, CONSIDERED</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#planner">Plan a trip</a>
+        <a href="#how-it-works">How it works</a>
+        <a class="nav-cta" href="#planner">Start planning <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
     <section class="hero-section">
-      <div class="badge">
-        ✈️ TripMate AI — LangGraph, MCP, Supervisor, Guardrails & HITL
+      <div class="hero-copy">
+        <div class="badge">
+          <span class="badge-mark" aria-hidden="true"></span>
+          A BETTER WAY TO GET THERE
+        </div>
+        <h1>Make the trip <span>feel like yours.</span></h1>
+        <p>
+          Turn the first spark of an idea into a thoughtful travel plan.
+          Compare the details, shape your itinerary, and keep every decision yours.
+        </p>
+        <a class="hero-link" href="#planner">
+          Start with a destination <span aria-hidden="true">↓</span>
+        </a>
       </div>
-      <h1>Plan Your Perfect Trip with AI</h1>
-      <p>
-        Search flights, discover hotels, check weather, assess your budget,
-        and review the AI-generated draft before the final itinerary is created.
-      </p>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-grid"></div>
+        <div class="art-orbit orbit-outer"></div>
+        <div class="art-orbit orbit-inner"></div>
+        <svg class="route-illustration" viewBox="0 0 520 360" fill="none">
+          <path d="M66 265C116 258 115 178 195 184C278 190 265 98 352 113C403 122 421 77 454 61" />
+          <circle class="route-start" cx="66" cy="265" r="8" />
+          <circle class="route-end" cx="454" cy="61" r="9" />
+          <circle class="route-halo" cx="454" cy="61" r="19" />
+        </svg>
+        <span class="map-label map-label-start">YOUR STARTING POINT</span>
+        <span class="map-label map-label-end">SOMEWHERE NEW</span>
+        <div class="art-stamp">
+          <span>GO</span>
+          <span>YOUR</span>
+          <span>OWN</span>
+          <span>WAY</span>
+        </div>
+        <div class="destination-card">
+          <span class="destination-pin" aria-hidden="true">✦</span>
+          <span class="destination-copy">
+            <span class="destination-label">THE NEXT CHAPTER</span>
+            <span class="destination-title">It starts with you.</span>
+          </span>
+          <span class="destination-arrow" aria-hidden="true">↗</span>
+        </div>
+        <span class="art-coordinate">35° 40' 36.0" N &nbsp; 139° 45' 50.0" E</span>
+      </div>
     </section>
 
-    <section class="planner-card">
+    <section id="planner" class="planner-card">
       <div class="card-header">
-        <div>
-          <h2>Where do you want to go?</h2>
-          <p>
-            Example: Plan a complete 7 days Japan trip from Bangladesh under 2 lakhs.
-          </p>
+        <div class="section-heading">
+          <span class="section-number">01</span>
+          <div>
+            <span class="eyebrow">The starting point</span>
+            <h2>Where will you go?</h2>
+            <p>Share the outline. We’ll help you fill in the details.</p>
+          </div>
         </div>
         <div class="status-pill">
           <span class="status-dot"></span>
-          Online
+          Planning desk open
         </div>
       </div>
 
       <div class="input-area">
-        <input
-          id="authToken"
-          type="password"
-          placeholder="Bearer token (required when authentication is enabled)"
-          autocomplete="off"
-        />
-        <textarea
-          id="userInput"
-          placeholder="Plan a complete 7 days Japan trip including flights, hotels and sightseeing under 2 lakhs..."
-        ></textarea>
-        <button id="sendBtn" onclick="sendMessage()">
-          <span id="btnText">Generate Draft</span>
-          <span id="btnLoader" class="loader hidden"></span>
-        </button>
+        <label class="token-field" for="authToken">
+          <span class="field-label">Access token</span>
+          <span class="token-input-wrap">
+            <span class="token-lock" aria-hidden="true">◈</span>
+            <input
+              id="authToken"
+              type="password"
+              placeholder="Required when authentication is enabled"
+              autocomplete="off"
+            />
+          </span>
+          <span class="field-hint">Used only to connect to your local planning session.</span>
+        </label>
+
+        <div class="prompt-composer">
+          <div class="prompt-heading">
+            <label for="userInput">Tell us about your trip</label>
+            <span>THE MORE YOU SHARE, THE BETTER THE PLAN</span>
+          </div>
+          <textarea
+            id="userInput"
+            placeholder="A week in Japan this spring, flying from Dhaka. I’d love a mix of city life and quiet nature, with a mid-range budget…"
+          ></textarea>
+          <div class="composer-footer">
+            <span class="composer-hint"><span aria-hidden="true">↳</span> Dates, budget, pace, and must-sees are all helpful.</span>
+            <button id="sendBtn" onclick="sendMessage()">
+              <span id="btnText">Build my plan</span>
+              <span id="btnLoader" class="loader hidden"></span>
+              <span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <div class="quick-prompts">
-        <button onclick="setPrompt('Plan a complete 7 days Japan trip from Bangladesh including flights, hotels and sightseeing under 2 lakhs.')">
-          Japan Trip
-        </button>
-        <button onclick="setPrompt('Plan a 5 days Dubai trip from Dhaka with flights, hotels and sightseeing.')">
-          Dubai Trip
-        </button>
-        <button onclick="setPrompt('Plan a 7 days Thailand trip from Bangladesh with budget hotels and sightseeing.')">
-          Thailand Trip
-        </button>
-        <button onclick="setPrompt('Give me all country flight info.')">
-          Global Flights
-        </button>
+        <div class="quick-prompts-heading">
+          <span>Need a first idea?</span>
+          <span>START WITH A SAMPLE</span>
+        </div>
+        <div class="quick-prompt-list">
+          <button onclick="setPrompt('Plan a complete 7 days Japan trip from Bangladesh including flights, hotels and sightseeing under 2 lakhs.')">
+            <span class="prompt-index">01</span><span>Japan</span><span class="prompt-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button onclick="setPrompt('Plan a 5 days Dubai trip from Dhaka with flights, hotels and sightseeing.')">
+            <span class="prompt-index">02</span><span>Dubai</span><span class="prompt-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button onclick="setPrompt('Plan a 7 days Thailand trip from Bangladesh with budget hotels and sightseeing.')">
+            <span class="prompt-index">03</span><span>Thailand</span><span class="prompt-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button onclick="setPrompt('Give me all country flight info.')">
+            <span class="prompt-index">04</span><span>Flight search</span><span class="prompt-arrow" aria-hidden="true">↗</span>
+          </button>
+        </div>
       </div>
+    </section>
+
+    <section id="how-it-works" class="journey-steps" aria-label="How TripMate works">
+      <article class="journey-step">
+        <span class="step-index">01 / DISCOVER</span>
+        <h3>Start with a feeling</h3>
+        <p>A place, a date, a budget—or just the urge to go.</p>
+      </article>
+      <article class="journey-step">
+        <span class="step-index">02 / SHAPE</span>
+        <h3>Make it yours</h3>
+        <p>Review the draft and fine-tune the details with your feedback.</p>
+      </article>
+      <article class="journey-step">
+        <span class="step-index">03 / SET OUT</span>
+        <h3>Leave room to wander</h3>
+        <p>Keep the plan, change it, or use it as your starting point.</p>
+      </article>
     </section>
 
     <section id="workflowSection" class="workflow-section hidden">
       <div class="workflow-header">
-        <div>
-          <span class="eyebrow">Supervisor Agent</span>
-          <h2>Execution Plan</h2>
+        <div class="section-heading">
+          <span class="section-number">02</span>
+          <div>
+            <span class="eyebrow">Behind the itinerary</span>
+            <h2>Your planning team</h2>
+          </div>
         </div>
         <span id="guardrailBadge" class="guardrail-badge">Guardrail passed</span>
       </div>
@@ -86,13 +181,14 @@
 
     <section id="resultSection" class="result-section hidden">
       <div class="result-header">
-        <div>
-          <h2 id="resultTitle">Your AI Travel Plan</h2>
+        <div class="result-heading">
+          <span class="eyebrow">The itinerary</span>
+          <h2 id="resultTitle">Your Travel Plan</h2>
           <p id="threadInfo">Thread ID: -</p>
         </div>
         <div class="result-actions">
-          <button class="copy-btn" onclick="copyResult()">Copy</button>
-          <button class="download-btn" onclick="downloadPDF()">Download PDF</button>
+          <button class="copy-btn" onclick="copyResult()"><span aria-hidden="true">▣</span> Copy plan</button>
+          <button class="download-btn" onclick="downloadPDF()"><span aria-hidden="true">↓</span> Download PDF</button>
         </div>
       </div>
 
@@ -103,10 +199,10 @@
     </section>
 
     <section id="approvalSection" class="approval-section hidden">
-      <div class="approval-icon">👤</div>
+      <div class="approval-icon" aria-hidden="true">✦</div>
       <div class="approval-content">
-        <span class="eyebrow">Human-in-the-Loop</span>
-        <h2>Review the draft itinerary</h2>
+        <span class="eyebrow">Your call</span>
+        <h2>Take a moment to make it yours.</h2>
         <p id="approvalRequest">
           Approve the draft or provide feedback before the final plan is generated.
         </p>
@@ -119,10 +215,10 @@
 
         <div class="approval-actions">
           <button id="approveBtn" class="approve-btn" onclick="submitApproval(true)">
-            Approve & Generate Final
+            <span>Approve itinerary</span><span aria-hidden="true">↗</span>
           </button>
           <button id="reviseBtn" class="revise-btn" onclick="submitApproval(false)">
-            Revise Using Feedback
+            <span>Revise with feedback</span><span aria-hidden="true">↻</span>
           </button>
         </div>
       </div>
@@ -131,8 +227,10 @@
     <section id="errorBox" class="error-box hidden"></section>
   </main>
 
-  <footer>
-    Built with FastAPI, LangGraph, Groq, PostgreSQL, Tavily, AviationStack and MCP
+  <footer class="site-footer">
+    <a class="footer-brand" href="/" aria-label="TripMate home"><span class="brand-mark" aria-hidden="true">✦</span> tripmate</a>
+    <span>Thoughtful plans. Your own way there.</span>
+    <a class="back-to-top" href="#" aria-label="Back to top">BACK TO TOP ↑</a>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>

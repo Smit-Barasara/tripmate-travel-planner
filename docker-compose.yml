@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: tripmate
+      POSTGRES_USER: tripmate
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - tripmate_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tripmate -d tripmate"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://tripmate:${POSTGRES_PASSWORD}@postgres:5432/tripmate
+      GROQ_API_KEY: ${GROQ_API_KEY:?Set GROQ_API_KEY}
+      TAVILY_API_KEY: ${TAVILY_API_KEY:-}
+      OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY:-}
+      AVIATION_STACK_API_KEY: ${AVIATION_STACK_API_KEY:-}
+      TRIPMATE_AUTH_TOKEN: ${TRIPMATE_AUTH_TOKEN:-}
+      TRIPMATE_RATE_LIMIT: ${TRIPMATE_RATE_LIMIT:-30}
+      TRIPMATE_RATE_WINDOW: ${TRIPMATE_RATE_WINDOW:-60}
+    ports:
+      - "8000:8000"
+
+volumes:
+  tripmate_postgres:

@@ -340,6 +340,33 @@ textarea::placeholder {
   padding: 28px;
 }
 
+.pdf-content.pdf-exporting {
+  border-radius: 0;
+  overflow: visible;
+}
+
+.pdf-content.pdf-exporting .result-box {
+  overflow: visible;
+}
+
+.pdf-content.pdf-exporting .result-box h1,
+.pdf-content.pdf-exporting .result-box h2,
+.pdf-content.pdf-exporting .result-box h3 {
+  break-inside: avoid;
+  break-after: avoid;
+  page-break-inside: avoid;
+  page-break-after: avoid;
+}
+
+.pdf-content.pdf-exporting .result-box table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.pdf-content.pdf-exporting .result-box img {
+  max-width: 100%;
+}
+
 .pdf-title {
   display: none;
   color: #111827;

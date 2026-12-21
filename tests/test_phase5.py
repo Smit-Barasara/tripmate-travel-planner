@@ -84,6 +84,21 @@ class Phase5Tests(unittest.TestCase):
             backend,
         )
 
+    def test_pdf_export_avoids_global_page_breaks(self):
+        script = (
+            ROOT / "static" / "script.js"
+        ).read_text(encoding="utf-8")
+        style = (
+            ROOT / "static" / "style.css"
+        ).read_text(encoding="utf-8")
+        self.assertNotIn('"avoid-all"', script)
+        self.assertIn('mode: ["css", "legacy"]', script)
+        self.assertNotIn('".result-box tr"', script)
+        self.assertIn(
+            ".pdf-content.pdf-exporting .result-box table",
+            style,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

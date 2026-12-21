@@ -334,7 +334,8 @@ function downloadPDF() {
     html2canvas: {
       scale: 2,
       useCORS: true,
-      backgroundColor: "#ffffff"
+      backgroundColor: "#ffffff",
+      scrollY: 0
     },
     jsPDF: {
       unit: "in",
@@ -342,19 +343,28 @@ function downloadPDF() {
       orientation: "portrait"
     },
     pagebreak: {
-      mode: ["avoid-all", "css", "legacy"]
+      mode: ["css", "legacy"],
+      avoid: [
+        ".result-box h1",
+        ".result-box h2",
+        ".result-box h3"
+      ]
     }
   };
+
+  pdfContent.classList.add("pdf-exporting");
 
   html2pdf()
     .set(options)
     .from(pdfContent)
     .save()
     .then(() => {
+      pdfContent.classList.remove("pdf-exporting");
       downloadBtn.textContent = oldText;
       downloadBtn.disabled = false;
     })
     .catch(() => {
+      pdfContent.classList.remove("pdf-exporting");
       downloadBtn.textContent = oldText;
       downloadBtn.disabled = false;
       showError("Could not download PDF.");

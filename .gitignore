@@ -32,6 +32,7 @@ htmlcov/
 *.log
 *.sqlite
 *.sqlite3
+/evals/evaluation_report.json
 
 # Editors and OS
 .vscode/

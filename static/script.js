@@ -1,9 +1,38 @@
 let currentThreadId = localStorage.getItem("travel_thread_id") || null;
 let latestAnswerMarkdown = "";
+let latestResultBlocked = false;
 let waitingForApproval = false;
 const storedAuthToken = sessionStorage.getItem("tripmate_auth_token") || "";
 
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+  const themeToggle = document.getElementById("themeToggle");
+
+  document.documentElement.dataset.theme = theme;
+  themeToggle.setAttribute("aria-pressed", String(isDark));
+  themeToggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
+  themeToggle.querySelector(".theme-label").textContent = `${isDark ? "Light" : "Dark"} mode`;
+  themeToggle.querySelector(".theme-moon").classList.toggle("hidden", isDark);
+  themeToggle.querySelector(".theme-sun").classList.toggle("hidden", !isDark);
+}
+
+function initializeTheme() {
+  const savedTheme = localStorage.getItem("tripmate_theme");
+  const initialTheme = savedTheme === "light" || savedTheme === "dark"
+    ? savedTheme
+    : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const themeToggle = document.getElementById("themeToggle");
+
+  applyTheme(initialTheme);
+  themeToggle.addEventListener("click", () => {
+    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    localStorage.setItem("tripmate_theme", nextTheme);
+    applyTheme(nextTheme);
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  initializeTheme();
   const tokenInput = document.getElementById("authToken");
   if (tokenInput && storedAuthToken) {
     tokenInput.value = storedAuthToken;
@@ -117,11 +146,18 @@ function renderMarkdown(element, markdown) {
 
 function showWorkflow(data) {
   const section = document.getElementById("workflowSection");
+  const workflowStatus = document.getElementById("workflowStatus");
+  const workflowTitle = document.getElementById("workflowTitle");
   const reasoning = document.getElementById("supervisorReasoning");
   const chips = document.getElementById("agentChips");
   const guardrailBadge = document.getElementById("guardrailBadge");
+  const isBlocked = data.guardrail_allowed === false;
 
   reasoning.textContent = data.supervisor_reasoning || "Supervisor routing completed.";
+  workflowStatus.textContent = isBlocked ? "REQUEST BLOCKED" : "IN PROGRESS";
+  workflowTitle.textContent = isBlocked
+    ? "This request wasn't processed"
+    : "Putting your plan together";
   chips.innerHTML = "";
 
   (data.selected_agents || []).forEach((agent) => {
@@ -131,7 +167,7 @@ function showWorkflow(data) {
     chips.appendChild(chip);
   });
 
-  if (data.guardrail_allowed === false) {
+  if (isBlocked) {
     guardrailBadge.textContent = "Guardrail blocked";
     guardrailBadge.classList.add("blocked");
   } else {
@@ -142,17 +178,26 @@ function showWorkflow(data) {
   section.classList.remove("hidden");
 }
 
-function showResult(answer, threadId, isDraft = false) {
+function showResult(answer, threadId, isDraft = false, isBlocked = false) {
   latestAnswerMarkdown = answer || "";
+  latestResultBlocked = isBlocked;
 
   const resultSection = document.getElementById("resultSection");
   const resultBox = document.getElementById("resultBox");
   const threadInfo = document.getElementById("threadInfo");
+  const resultEyebrow = document.getElementById("resultEyebrow");
+  const resultActions = document.getElementById("resultActions");
   const resultTitle = document.getElementById("resultTitle");
 
   renderMarkdown(resultBox, latestAnswerMarkdown);
   threadInfo.textContent = `Thread ID: ${threadId}`;
-  resultTitle.textContent = isDraft ? "Draft Travel Plan" : "Your Final AI Travel Plan";
+  resultEyebrow.textContent = isBlocked ? "REQUEST STATUS" : "YOUR ITINERARY";
+  resultTitle.textContent = isBlocked
+    ? "Request Not Accepted"
+    : isDraft
+      ? "Draft Travel Plan"
+      : "Your Final AI Travel Plan";
+  resultActions.classList.toggle("hidden", isBlocked);
   resultSection.classList.remove("hidden");
 
   resultSection.scrollIntoView({
@@ -217,8 +262,7 @@ async function sendMessage() {
 
     if (data.guardrail_allowed === false) {
       hideApproval();
-      showResult(data.answer, data.thread_id, false);
-      document.getElementById("resultTitle").textContent = "Request Not Accepted";
+      showResult(data.answer, data.thread_id, false, true);
     } else {
       streamProgress(data.thread_id).catch(() => {});
       if (data.requires_approval) {
@@ -313,6 +357,11 @@ function copyResult() {
 
 function downloadPDF() {
   const pdfContent = document.getElementById("pdfContent");
+
+  if (latestResultBlocked) {
+    showError("A blocked request has no travel plan to download.");
+    return;
+  }
 
   if (!latestAnswerMarkdown || !pdfContent) {
     showError("No travel plan available to download.");

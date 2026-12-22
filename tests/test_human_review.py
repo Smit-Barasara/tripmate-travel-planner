@@ -12,7 +12,7 @@ from phase1 import (
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class Phase1Tests(unittest.TestCase):
+class HumanReviewTests(unittest.TestCase):
     def test_rejection_revises_before_returning_to_approval(self):
         state = {"revision_count": 0}
         decision = process_human_review(

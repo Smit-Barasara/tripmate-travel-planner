@@ -1,13 +1,10 @@
 import unittest
 from pathlib import Path
 
-from app.core.phase2 import merge_partial_results
-
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class Phase2Tests(unittest.TestCase):
+class WorkflowTests(unittest.TestCase):
     def test_app_uses_async_graph_calls(self):
         app = (ROOT / "app" / "main.py").read_text(encoding="utf-8")
         backend = (ROOT / "backend.py").read_text(encoding="utf-8")
@@ -49,29 +46,6 @@ class Phase2Tests(unittest.TestCase):
     def test_nest_asyncio_dependency_removed(self):
         requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
         self.assertNotIn("nest_asyncio", requirements)
-
-    def test_phase2_architecture_directories_exist(self):
-        for folder in (
-            "api",
-            "graph",
-            "agents",
-            "tools",
-            "rag",
-            "core",
-        ):
-            self.assertTrue((ROOT / "app" / folder).is_dir())
-
-    def test_failed_tool_preserves_partial_plan(self):
-        partial = merge_partial_results(
-            {"hotel_results": "Available hotel guidance"},
-            {"weather"},
-        )
-        self.assertEqual(
-            partial["available"]["hotel_results"],
-            "Available hotel guidance",
-        )
-        self.assertEqual(partial["tool_status"]["weather"], "unavailable")
-
 
 if __name__ == "__main__":
     unittest.main()

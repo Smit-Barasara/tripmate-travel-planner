@@ -8,7 +8,7 @@ from fastapi import HTTPException
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class Phase5Tests(unittest.TestCase):
+class ApiAndReleaseTests(unittest.TestCase):
     def test_fixed_window_rate_limiter_rejects_over_limit(self):
         limiter = FixedWindowRateLimiter(limit=2, window_seconds=60)
         limiter.check("owner")

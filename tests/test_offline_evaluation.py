@@ -8,7 +8,7 @@ import evals.evaluate as evaluate
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class Phase4Tests(unittest.TestCase):
+class OfflineEvaluationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.cases = json.loads(

@@ -27,6 +27,7 @@ from langchain_core.messages import (
 from langchain_groq import ChatGroq
 from pydantic import BaseModel, Field
 from app.rag.policy import PolicyRetriever
+from app.core.currency import get_inr_exchange_rates
 from phase1 import (
     MAX_REVISIONS,
     approved_draft,
@@ -92,6 +93,7 @@ class TravelState(TypedDict, total=False):
 
     # New budget + HITL state
     budget_results: str
+    exchange_rates: str
     approval_request: str
     approved: bool
     human_feedback: str
@@ -361,6 +363,8 @@ def guardrail_blocked_agent(state: TravelState):
 # =========================
 FLIGHT_AGENT_PROMPT = """
 You are a travel flight expert.
+Show airfare estimates only in Indian rupees (INR, ₹). Label estimates as
+approximate and never present a foreign-currency price as an INR amount.
 
 User Query:
 {query}
@@ -381,6 +385,24 @@ Generate:
 7. Booking advice
 
 Return concise travel guidance.
+"""
+
+INR_CURRENCY_INSTRUCTIONS = """
+Currency requirements:
+- Use Indian rupees (INR, ₹) for every budget, fare, price, subtotal, comparison,
+  and total. Never display a foreign-currency amount as if it were INR.
+- The exchange-rate table below gives units of each foreign currency per 1 INR.
+  Convert a foreign-currency amount to INR by dividing it by that currency's
+  rate. Identify the rate provider and update time when a conversion is used.
+- Treat rates as indicative, label estimated prices as approximate, and round
+  estimates sensibly. Ensure each subtotal and total adds up in INR.
+- Do not repeat unconverted foreign prices from flight or hotel results. Use the
+  INR-normalized budget results for cost details.
+- If a currency or rate is missing, do not guess or show the foreign amount;
+  mark that cost as unavailable in INR.
+
+Exchange-rate context:
+{exchange_rates}
 """
 
 
@@ -528,7 +550,10 @@ Forecast:
 # Budget Agent - new specialist
 # =========================
 async def budget_agent(state: TravelState):
+    exchange_rates = state.get("exchange_rates") or await get_inr_exchange_rates()
     prompt = f"""
+{INR_CURRENCY_INSTRUCTIONS.format(exchange_rates=exchange_rates)}
+
 Analyze whether this trip is realistic for the user's budget.
 
 User Query:
@@ -564,6 +589,7 @@ If exact live prices are unavailable, clearly label estimates as approximate.
 
     return {
         "budget_results": response.content,
+        "exchange_rates": exchange_rates,
         "messages": [AIMessage(content="Budget assessment generated.")],
         "llm_calls": state.get("llm_calls", 0) + 1,
     }
@@ -573,7 +599,10 @@ If exact live prices are unavailable, clearly label estimates as approximate.
 # Itinerary Agent - original behavior extended with selected results
 # =========================
 async def itinerary_agent(state: TravelState):
+    exchange_rates = state.get("exchange_rates") or await get_inr_exchange_rates()
     prompt = f"""
+{INR_CURRENCY_INSTRUCTIONS.format(exchange_rates=exchange_rates)}
+
 Create a complete travel itinerary.
 
 User Query:
@@ -618,6 +647,7 @@ Create a clear draft that is ready for human review.
 
     return {
         "itinerary": response.content,
+        "exchange_rates": exchange_rates,
         "approval_request": approval_request,
         "messages": [AIMessage(content="Draft itinerary created for human review.")],
         "llm_calls": state.get("llm_calls", 0) + 1,
@@ -656,7 +686,10 @@ def human_approval_agent(state: TravelState):
 # =========================
 async def revise_agent(state: TravelState):
     revision_count = int(state.get("revision_count", 0))
+    exchange_rates = state.get("exchange_rates") or await get_inr_exchange_rates()
     prompt = f"""
+{INR_CURRENCY_INSTRUCTIONS.format(exchange_rates=exchange_rates)}
+
 Revise the current travel draft using the human feedback below.
 Keep all approved decisions unless the feedback explicitly asks to change them.
 
@@ -680,6 +713,7 @@ This is revision {revision_count} of {MAX_REVISIONS}.
     )
     return {
         "itinerary": str(response.content),
+        "exchange_rates": exchange_rates,
         "approved": False,
         "approval_request": "Review the revised draft. Approve it or provide further feedback.",
         "messages": [AIMessage(content="Draft revised for human review.")],

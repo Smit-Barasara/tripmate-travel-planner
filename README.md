@@ -20,6 +20,8 @@ Copy-Item .env.example .env
 
 Set `GROQ_API_KEY` in `.env`. For durable checkpoints, also set `DATABASE_URL` to a PostgreSQL connection string. Tavily, AviationStack, and OpenWeather keys enable their respective data sources. Without a configured database, the app uses in-memory checkpoints.
 
+Travel budgets are presented in INR. Foreign-currency estimates use indicative daily rates from the no-key ExchangeRate-API endpoint; if rates are unavailable, unconvertible costs are marked unavailable rather than assigned a made-up INR value.
+
 Run the API:
 
 ```powershell
@@ -45,7 +47,7 @@ python -m unittest discover -s tests -v
 python evals/evaluate.py
 ```
 
-The evaluation is offline and heuristic-based; its metrics do not measure live model quality, production latency, token usage, or cost. See [`evals/evaluation_report.json`](evals/evaluation_report.json) for the latest generated report.
+The evaluation is offline and heuristic-based; its metrics do not measure live model quality, production latency, token usage, or cost. It writes a local report to `evals/evaluation_report.json`, which is excluded from Git.
 
 ## Security notes
 

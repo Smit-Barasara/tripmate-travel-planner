@@ -55,4 +55,4 @@ Set `TRIPMATE_AUTH_TOKEN` to enable the shared bearer-token gate. The current th
 
 ## License and attribution
 
-Licensed under Apache-2.0; see [`LICENSE`](LICENSE). Based on [entbappy/Multi-Agent-System-using-LangGraph-MCP-Supervisor-Guardrails-HITL](https://github.com/entbappy/Multi-Agent-System-using-LangGraph-MCP-Supervisor-Guardrails-HITL), reviewed at commit `195ab68`. Changes include async orchestration, human approval flow, policy retrieval, evaluation, and deployment support.
+Licensed under Apache-2.0; see [`LICENSE`](LICENSE).
